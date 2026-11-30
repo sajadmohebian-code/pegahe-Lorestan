@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b3a9e">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="پگاه">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>مانیتورینگ پگاه لرستان</title>
+<style>
+:root{--blue:#0b3a9e;--bg:#eaf0fa;--tx:#14213d;--mut:#64748b;--line:#d5deee;--run:#16a34a;--run2:#22c55e;--off:#dc2626;--unk:#94a3b8}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{background:var(--bg);color:var(--tx);font:14px/1.6 Tahoma,"Segoe UI",system-ui,sans-serif}
+header{background:linear-gradient(180deg,#0b3a9e,#12489f);color:#fff;padding:calc(10px + env(safe-area-inset-top,0)) 14px 12px;display:flex;align-items:center;gap:12px}
+header img{height:46px;background:#fff;border-radius:10px;padding:3px}
+h1{font-size:16px}.sub{font-size:11.5px;opacity:.8}
+#warn{display:none;background:#991b1b;color:#fff;padding:7px 14px;font-size:12.5px}
+main{padding:12px;display:grid;gap:12px;max-width:760px;margin:0 auto;padding-bottom:calc(20px + env(safe-area-inset-bottom,0))}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;box-shadow:0 2px 8px rgba(11,58,158,.06)}
+.ch{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.ch h2{font-size:15px;color:var(--blue);flex:1;min-width:150px}
+.chip{font-size:12px;font-weight:700;border-radius:20px;padding:2px 10px}
+.chip.r{background:#dcfce7;color:#15803d}.chip.o{background:#fee2e2;color:#b91c1c}.chip.u{background:#e2e8f0;color:#475569}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:8px}
+.tile{position:relative;overflow:hidden;border:2px solid var(--unk);border-radius:12px;background:#e5e9f0;color:var(--tx);padding:8px 8px 7px;text-align:center;font:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:1px;min-height:132px}
+.tile .nm{font-weight:700;font-size:12.5px;line-height:1.35;min-height:34px;display:flex;align-items:center;justify-content:center}
+.tile .ic{height:34px;display:flex;align-items:center;justify-content:center}
+.tile b{font-size:12.5px}.tile .tm{font-size:12px;font-weight:700}.tile small{font-size:10.5px;opacity:.8}
+.tile.r{border-color:var(--run);color:#fff;background:repeating-linear-gradient(135deg,#16a34a 0 14px,#22b455 14px 28px);background-size:40px 40px;animation:flow 1.6s linear infinite,glow 2s ease-in-out infinite}
+.tile.o{border-color:var(--off);background:#fde2e2;color:#7f1d1d}
+.tile.r small{opacity:.95}
+.spin{animation:spin 2.4s linear infinite;transform-origin:50% 50%}
+@keyframes flow{to{background-position:40px 0}}
+@keyframes glow{0%,100%{box-shadow:0 0 0 0 rgba(34,197,94,.55)}50%{box-shadow:0 0 0 6px rgba(34,197,94,0)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.tile.r,.spin{animation:none}}
+.msg{padding:26px 14px;text-align:center;color:var(--mut)}
+#sheet{position:fixed;inset:0;background:var(--bg);display:none;overflow:auto;z-index:5}
+#sheet header{position:sticky;top:0;z-index:2}
+.back{background:none;border:0;color:#fff;font-size:26px;cursor:pointer;padding:0 4px}
+.box{max-width:760px;margin:0 auto;padding:12px}
+.fl{display:flex;flex-wrap:wrap;gap:8px;align-items:end}
+.fl label{font-size:11.5px;color:var(--mut);display:flex;flex-direction:column;gap:2px;flex:1;min-width:100px}
+input,select,button.go{font:inherit;border:1px solid var(--line);border-radius:8px;padding:7px 8px;background:#fff;color:var(--tx);width:100%}
+input{direction:ltr;text-align:center}
+button.go{background:var(--blue);color:#fff;border-color:var(--blue);cursor:pointer;flex:0 0 80px}
+.sum{display:flex;gap:8px;margin:10px 0;font-size:13px}
+.sum div{flex:1;border-radius:10px;padding:6px 8px;text-align:center;font-weight:700}
+.axis,.bar{direction:ltr}
+.axis{display:flex;justify-content:space-between;font-size:9.5px;color:var(--mut);margin:0 0 2px 0}
+.rw{display:flex;align-items:center;gap:6px;margin:5px 0}
+.rw .d{flex:0 0 64px;font-size:11px;line-height:1.25;text-align:center;color:var(--tx)}
+.rw .d small{display:block;color:var(--mut);font-size:10px}
+.rw .t{flex:0 0 64px;font-size:10px;line-height:1.3;text-align:center;direction:rtl}
+.bar{position:relative;flex:1;height:30px;border-radius:6px;overflow:hidden;background:repeating-linear-gradient(135deg,#e8edf6 0 6px,#f5f7fb 6px 12px)}
+.bar i{position:absolute;top:0;bottom:0;display:flex;align-items:center;justify-content:center;font:700 9.5px/1 Tahoma,sans-serif;color:#fff;overflow:hidden;font-style:normal;cursor:pointer}
+.bar .g{background:var(--run)}.bar .r{background:var(--off)}.bar .u{background:var(--unk)}
+.bar::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(90deg,transparent 0 calc(12.5% - 1px),rgba(255,255,255,.55) calc(12.5% - 1px) 12.5%)}
+.nodata{flex:1;text-align:center;color:var(--mut);font-size:11px;background:#eef2f8;border-radius:6px;padding:6px}
+#det{margin-top:10px;padding:9px 12px;border-radius:10px;background:#fff;border:1px solid var(--line);font-size:13px;min-height:40px}
+.hint{font-size:11px;color:var(--mut);margin-top:8px}
+</style>
+</head>
+<body>
+<header>
+  <img src="logo.png" alt="پگاه">
+  <div><h1>مانیتورینگ کارخانه پگاه لرستان</h1><div class="sub" id="upd">در حال دریافت…</div></div>
+</header>
+<div id="warn"></div>
+<main id="main"><div class="msg">در حال دریافت وضعیت دستگاه‌ها…</div></main>
+
+<div id="sheet">
+  <header><button class="back" id="back" aria-label="بازگشت">→</button><div><h1 id="dn"></h1><div class="sub" id="ds"></div></div></header>
+  <div class="box">
+    <div class="fl">
+      <label>از تاریخ (شمسی)<input id="f1" inputmode="numeric" placeholder="1405/09/07"></label>
+      <label>تا تاریخ<input id="f2" inputmode="numeric" placeholder="1405/09/07"></label>
+      <label>بازه‌ی آماده<select id="pre"><option value="0">امروز</option><option value="1">دیروز</option><option value="7">۷ روز اخیر</option><option value="14">۱۴ روز اخیر</option></select></label>
+      <button class="go" id="go">نمایش</button>
+    </div>
+    <div class="sum" id="sum"></div>
+    <div class="rw"><span class="d"></span><div class="axis" style="flex:1"><span>۰۰</span><span>۰۳</span><span>۰۶</span><span>۰۹</span><span>۱۲</span><span>۱۵</span><span>۱۸</span><span>۲۱</span><span>۲۴</span></div><span class="t"></span></div>
+    <div id="rows"></div>
+    <div id="det">روی هر بخش نمودار بزنید تا جزئیات (ساعت شروع، پایان و مدت) را ببینید.</div>
+    <div class="hint">سبز = تولید/روشن، قرمز = توقف/خاموش، خاکستری = بدون داده. حداکثر ۱۴ روز اخیر قابل نمایش است.</div>
+  </div>
+</div>
+
+<script>
+// ---------- تنظیمات ----------
+const F_LIVE = "pegahe", F_TODAY = "pegahe-today", F_DAILY = "pegahe-daily";
+const AIO_USER = "sajadmohebian";      // حالت پیش‌فرض: Adafruit IO (Feedها باید Public باشند)
+const PERSONAL = "";                   // اگر سرور شخصی دارید بنویسید: "api.php/feeds/" (api.php کنار همین فایل باشد)
+const API = PERSONAL || `https://io.adafruit.com/api/v2/${AIO_USER}/feeds/`;
+// ---------------------------------------------------------------------------------
+const $ = id => document.getElementById(id);
+const faS = s => String(s).replace(/\d/g, d => "۰۱۲۳۴۵۶۷۸۹"[d]);
+const pad = n => String(n).padStart(2, "0");
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const dur = m => { m = Math.round(m); const h = Math.floor(m / 60), r = m % 60; return h ? (r ? `${faS(h)} ساعت و ${faS(r)} دقیقه` : `${faS(h)} ساعت`) : `${faS(r)} دقیقه`; };
+const hm = m => faS(pad(Math.floor(m / 60) % 24) + ":" + pad(m % 60));
+const hmd = m => faS(Math.floor(m / 60) + ":" + pad(m % 60));
+const GEAR = '<svg class="spin" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>';
+const STOP = '<svg width="28" height="28" viewBox="0 0 24 24" fill="#dc2626"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>';
+
+// ---- تبدیل تاریخ شمسی/میلادی ----
+function g2j(gy, gm, gd){ const g = [0,31,59,90,120,151,181,212,243,273,304,334]; const gy2 = gm > 2 ? gy + 1 : gy;
+  let days = 355666 + 365*gy + Math.floor((gy2+3)/4) - Math.floor((gy2+99)/100) + Math.floor((gy2+399)/400) + gd + g[gm-1];
+  let jy = -1595 + 33*Math.floor(days/12053); days %= 12053; jy += 4*Math.floor(days/1461); days %= 1461;
+  if(days > 365){ jy += Math.floor((days-1)/365); days = (days-1) % 365; }
+  const jm = days < 186 ? 1 + Math.floor(days/31) : 7 + Math.floor((days-186)/30), jd = 1 + (days < 186 ? days % 31 : (days-186) % 30); return [jy, jm, jd]; }
+function j2g(jy, jm, jd){ jy += 1595; let days = -355668 + 365*jy + Math.floor(jy/33)*8 + Math.floor((jy%33+3)/4) + jd + (jm < 7 ? (jm-1)*31 : (jm-7)*30 + 186);
+  let gy = 400*Math.floor(days/146097); days %= 146097;
+  if(days > 36524){ gy += 100*Math.floor(--days/36524); days %= 36524; if(days >= 365) days++; }
+  gy += 4*Math.floor(days/1461); days %= 1461; if(days > 365){ gy += Math.floor((days-1)/365); days = (days-1) % 365; }
+  let gd = days + 1; const sal = [0,31,(gy%4==0&&gy%100!=0)||gy%400==0?29:28,31,30,31,30,31,31,30,31,30,31]; let gm;
+  for(gm = 0; gm < 13 && gd > sal[gm]; gm++) gd -= sal[gm]; return [gy, gm, gd]; }
+const isoJ = iso => { const [y,m,d] = iso.split("-").map(Number); const j = g2j(y,m,d); return `${j[0]}/${pad(j[1])}/${pad(j[2])}`; };
+const parseJ = s => { s = s.replace(/[۰-۹]/g, d => "۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d));
+  const m = s.trim().match(/^(\d{4})\D(\d{1,2})\D(\d{1,2})$/); if(!m) return null; const g = j2g(+m[1], +m[2], +m[3]);
+  const iso = `${g[0]}-${pad(g[1])}-${pad(g[2])}`; return isNaN(new Date(iso + "T12:00:00")) ? null : iso; };
+const addDays = (iso, n) => { const d = new Date(iso + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+const wd = iso => new Intl.DateTimeFormat("fa-IR", {weekday: "long"}).format(new Date(iso + "T12:00:00"));
+
+// ---- دریافت داده ----
+async function feed(name, limit){
+  const r = await fetch(`${API}${name}/data?limit=${limit}`, {cache: "no-store"}); if(!r.ok) throw new Error(r.status);
+  return (await r.json()).map(x => { try{ return JSON.parse(x.value); }catch(e){ return null; } }).filter(Boolean);
+}
+let L = {p: [], u: []}, T = "", HX = null, HXt = 0, D = null;
+async function loadLive(){
+  try{
+    const pts = await feed(F_LIVE, 24), best = {};
+    pts.forEach(x => { if(!best[x.g] || x.t > best[x.g]) best[x.g] = x.t; });
+    ["p", "u"].forEach(g => { L[g] = []; pts.filter(x => x.g == g && x.t == best[g]).reverse().forEach(x => x.d.forEach(r => L[g].push(r))); });
+    T = [best.p, best.u].filter(Boolean).sort().pop() || "";
+    if(!T){ $("main").innerHTML = '<div class="msg">هنوز داده‌ای از کارخانه ارسال نشده است.</div>'; return; }
+    renderLive(); if(D) drawDetail();
+  }catch(e){ if(!T) $("main").innerHTML = '<div class="msg">دریافت داده ممکن نشد.<br>اینترنت را بررسی کنید؛ در حالت Adafruit باید Feedها Public باشند، در حالت سرور شخصی باید api.php کار کند.</div>'; }
+}
+function tile(r, g, i){
+  const c = r[2], st = c == "r" ? (g == "p" ? "در حال تولید" : "روشن") : c == "o" ? (g == "p" ? "متوقف" : "خاموش") : "بدون سیگنال";
+  return `<button class="tile ${c}" data-g="${g}" data-i="${i}"><span class="nm">${esc(r[1])}</span><span class="ic">${c == "r" ? GEAR : c == "o" ? STOP : "—"}</span><b>${st}</b><span class="tm">${r[3] >= 0 ? "⏱ " + dur(r[3] / 60) : ""}</span><small>${r[4] >= 0 ? "امروز: " + (g == "p" ? "کار " : "روشن ") + dur(r[4]) : ""}</small></button>`;
+}
+function card(title, g){
+  const a = L[g], n = c => a.filter(r => r[2] == c).length;
+  return `<section class="card"><div class="ch"><h2>${title}</h2><span class="chip r">● ${g == "p" ? "تولید" : "روشن"} ${faS(n("r"))}</span><span class="chip o">● ${g == "p" ? "متوقف" : "خاموش"} ${faS(n("o"))}</span>${n("u") ? `<span class="chip u">● ${faS(n("u"))}</span>` : ""}</div><div class="grid">${a.map((r, i) => tile(r, g, i)).join("") || '<div class="msg">دستگاهی ثبت نشده</div>'}</div></section>`;
+}
+function renderLive(){
+  const t = new Date(T), age = (Date.now() - t) / 60000;
+  $("upd").textContent = "آخرین بروزرسانی: " + t.toLocaleTimeString("fa-IR", {hour: "2-digit", minute: "2-digit"}) + " — " + isoJ(T.slice(0, 10)).replace(/\d/g, d => "۰۱۲۳۴۵۶۷۸۹"[d]);
+  const w = $("warn"); if(age > 6){ w.style.display = "block"; w.textContent = "ارتباط برنامه‌ی کارخانه قطع است؛ داده‌ها مربوط به " + faS(Math.round(age)) + " دقیقه پیش است."; } else w.style.display = "none";
+  $("main").innerHTML = card("مانیتورینگ دستگاه‌های تولید", "p") + card("مانیتورینگ دستگاه‌های تأسیسات", "u");
+}
+$("main").onclick = e => { const b = e.target.closest(".tile"); if(b) openDetail(b.dataset.g, +b.dataset.i); };
+
+// ---- نمودار میله‌ای افقی ----
+function openDetail(g, i){
+  D = {g, id: L[g][i][0]}; const today = T.slice(0, 10);
+  $("f1").value = $("f2").value = faS(isoJ(today)); $("pre").value = "0";
+  $("sheet").style.display = "block"; $("sheet").scrollTop = 0; ensureHist().then(drawDetail); drawDetail();
+}
+$("back").onclick = () => { D = null; $("sheet").style.display = "none"; };
+async function ensureHist(){
+  if(HX && Date.now() - HXt < 120000) return;
+  try{
+    const [td, dl] = await Promise.all([feed(F_TODAY, 300), feed(F_DAILY, 1000)]), X = {today: {}, daily: {}};
+    td.forEach(r => { if(!X.today[r.i] && r.d == T.slice(0, 10)) X.today[r.i] = r; });
+    dl.forEach(r => { const k = r.i + "|" + r.d; if(!X.daily[k]) X.daily[k] = r; });
+    HX = X; HXt = Date.now();
+  }catch(e){ HX = HX || {today: {}, daily: {}}; }
+}
+$("pre").onchange = () => { const n = +$("pre").value, t = T.slice(0, 10);
+  $("f2").value = faS(isoJ(n == 1 ? addDays(t, -1) : t)); $("f1").value = faS(isoJ(n == 1 ? addDays(t, -1) : addDays(t, -(n == 0 ? 0 : n - 1)))); drawDetail(); };
+$("go").onclick = () => { $("pre").value = ""; drawDetail(); };
+["f1", "f2"].forEach(id => $(id).addEventListener("keydown", e => { if(e.key == "Enter") $("go").click(); }));
+const merge = (st, [a, b]) => { const o = []; let s = a, e = b; st.forEach(x => { if(x[1] < s || x[0] > e) o.push(x); else { s = Math.min(s, x[0]); e = Math.max(e, x[1]); } }); o.push([s, e]); return o.sort((x, y) => x[0] - y[0]); };
+function drawDetail(){
+  if(!D) return; const dev = L[D.g].find(r => r[0] == D.id); if(!dev) return;
+  $("dn").textContent = dev[1]; $("ds").textContent = (D.g == "p" ? "تولید" : "تأسیسات") + " · " + (dev[2] == "r" ? (D.g == "p" ? "در حال تولید" : "روشن") : dev[2] == "o" ? (D.g == "p" ? "متوقف" : "خاموش") : "بدون سیگنال");
+  const today = T.slice(0, 10), nowMin = +T.slice(11, 13) * 60 + +T.slice(14, 16);
+  let a = parseJ($("f1").value), b = parseJ($("f2").value);
+  if(!a || !b){ $("rows").innerHTML = '<div class="msg">تاریخ را به شکل ۱۴۰۵/۰۹/۰۷ بنویسید.</div>'; $("sum").innerHTML = ""; return; }
+  if(a > b) [a, b] = [b, a]; if(b > today) b = today; if(a < addDays(b, -13)) a = addDays(b, -13);
+  let html = "", run = 0, stop = 0, hist = HX || {today: {}, daily: {}};
+  for(let d = b; d >= a; d = addDays(d, -1)){
+    const isT = d == today, end = isT ? nowMin : 1440, rec = isT ? hist.today[D.id] : hist.daily[D.id + "|" + d];
+    const lab = `<span class="d">${faS(isoJ(d).slice(5))}<small>${wd(d)}</small></span>`;
+    if(!rec){ html += `<div class="rw">${lab}<div class="nodata">بدون داده</div><span class="t"></span></div>`; continue; }
+    let st = rec.s.map(x => [x[0], Math.min(x[1], end)]).filter(x => x[1] > x[0]);
+    if(isT && dev[3] >= 0){ const s0 = Math.max(0, nowMin - Math.floor(dev[3] / 60));
+      if(dev[2] == "o") st = merge(st, [s0, nowMin]); else if(dev[2] == "r") st = st.map(x => [x[0], Math.min(x[1], s0)]).filter(x => x[1] > x[0]); }
+    const un = (rec.u || []).map(x => [x[0], Math.min(x[1], end)]).filter(x => x[1] > x[0]);
+    const sm = st.reduce((s, x) => s + x[1] - x[0], 0), um = un.reduce((s, x) => s + x[1] - x[0], 0), rm = Math.max(0, end - sm - um);
+    run += rm; stop += sm;
+    const p = m => (m / 14.4).toFixed(2) + "%";
+    let bar = `<i class="g" data-k="g" data-d="${d}" data-a="0" data-b="${end}" style="left:0;width:${p(end)}"></i>`;
+    un.forEach(x => bar += `<i class="u" data-k="u" data-d="${d}" data-a="${x[0]}" data-b="${x[1]}" style="left:${p(x[0])};width:${p(x[1] - x[0])}"></i>`);
+    st.forEach(x => bar += `<i class="r" data-k="r" data-d="${d}" data-a="${x[0]}" data-b="${x[1]}" style="left:${p(x[0])};width:${p(x[1] - x[0])}">${x[1] - x[0] >= 70 ? hmd(x[1] - x[0]) : ""}</i>`);
+    html += `<div class="rw">${lab}<div class="bar">${bar}</div><span class="t"><b style="color:#15803d">${hmd(rm)}</b><br><b style="color:#b91c1c">${hmd(sm)}</b></span></div>`;
+  }
+  $("rows").innerHTML = html;
+  $("sum").innerHTML = `<div style="background:#dcfce7;color:#15803d">${D.g == "p" ? "کار" : "روشن"}: ${dur(run)}</div><div style="background:#fee2e2;color:#b91c1c">${D.g == "p" ? "توقف" : "خاموش"}: ${dur(stop)}</div>`;
+}
+$("rows").onclick = e => { const x = e.target.closest("i"); if(!x) return; const a = +x.dataset.a, b = +x.dataset.b, k = x.dataset.k;
+  const nm = k == "r" ? (D.g == "p" ? "توقف" : "خاموش بودن") : k == "u" ? "بدون داده" : (D.g == "p" ? "تولید/کارکرد (بقیه‌ی ساعت‌های سبز)" : "روشن بودن (بقیه‌ی ساعت‌های سبز)");
+  $("det").innerHTML = `<b style="color:${k == "r" ? "#b91c1c" : k == "u" ? "#475569" : "#15803d"}">${nm}</b><br>${k == "g" ? "کل روز " : ""}${k == "g" ? "" : "از " + hm(a) + " تا " + hm(Math.min(b, 1440)) + " — مدت " + dur(b - a)} · ${faS(isoJ(x.dataset.d))}`; };
+
+loadLive(); setInterval(loadLive, 20000);
+document.addEventListener("visibilitychange", () => { if(!document.hidden) loadLive(); });
+if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+</script>
+</body>
+</html>

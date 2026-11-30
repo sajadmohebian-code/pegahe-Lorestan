@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- آدرس اپلیکیشن مانیتورینگ (همان صفحه‌ای که در مرورگر باز می‌کنید). فقط همین خط را عوض کنید. -->
+    <string name="start_url">https://sajadmohebian-code.github.io/pegah-monitor/</string>
+</resources>
